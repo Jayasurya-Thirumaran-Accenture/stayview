@@ -35,5 +35,5 @@
       "rating": "good"
     }
   },
-  "notes": "Baseline measured on current room listing page before JIRA-4521 redesign. Any regression in LCP, CLS, or INP must be investigated before merging."
+  "notes": "Baseline measured on current room listing page before the STAY-4 redesign. Any regression in LCP, CLS, or INP must be investigated before merging."
 }

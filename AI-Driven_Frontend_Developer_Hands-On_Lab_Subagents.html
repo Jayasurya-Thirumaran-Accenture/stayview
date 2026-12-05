@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-Driven Frontend Development | Subagent hands-on lab</title>
+<style>
+
+:root{--navy:#0b2a4a;--blue:#0f4c81;--sky:#e8f0f8;--ink:#1b2430;--muted:#5b6878;--line:#d7dee6;--bg:#f3f6f9;--code:#f7f8fa}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 "Segoe UI",system-ui,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;padding:40px 24px 34px}
+.hw{max-width:1180px;margin:auto}
+.kicker{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9fd3ff;font-weight:700}
+.badge{display:inline-block;background:#9fd3ff;color:#0c1a2a;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+h1{font-size:32px;line-height:1.25;margin:12px 0 6px}
+.sub{color:#cfe0f2;font-size:16px;max-width:860px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;font-size:13px}
+.flow span{background:#ffffff1a;border:1px solid #ffffff38;padding:5px 11px;border-radius:6px}
+.flow i{font-style:normal;color:#9fd3ff;align-self:center}
+.layout{max-width:1180px;margin:24px auto 60px;display:grid;grid-template-columns:255px 1fr;gap:24px;padding:0 24px}
+nav{position:sticky;top:16px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+nav b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+nav ul{list-style:none;margin:10px 0 0;padding:0;font-size:14px}nav li{margin:6px 0;display:flex;gap:8px;align-items:baseline}
+nav .k{flex:0 0 22px;height:22px;border-radius:6px;background:var(--sky);color:var(--blue);font-size:12px;font-weight:700;display:grid;place-items:center}
+nav a{color:var(--blue);text-decoration:none;flex:1}nav a:hover{text-decoration:underline}
+nav .t{color:var(--muted);font-size:12px;white-space:nowrap}
+main{background:#fff;border:1px solid var(--line);border-radius:12px;padding:30px 34px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 4px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
+.card small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card strong{color:var(--navy);font-size:14.5px}
+h2{font-size:22px;color:var(--navy);margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--sky);scroll-margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:50%;background:var(--blue);color:#fff;font-size:15px;font-weight:700}
+h2 .ttl{flex:1 1 auto}
+.tm{font-size:12.5px;font-weight:600;background:#dcebf9;color:#0f4c81;border-radius:999px;padding:3px 11px}
+.tm.ext{background:#f2ecfb;color:#4b2a86}.tm.pre{background:#fff1d6;color:#8a5a00}
+h3{color:var(--blue);font-size:17px;margin:24px 0 8px}
+.intro{background:var(--sky);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:14px 18px}
+.tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.tri div{border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:14.3px;background:#fbfcfe}
+.tri b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:4px}
+.quote{border-left:4px solid var(--navy);margin:14px 0;padding:8px 16px;color:var(--navy);font-size:15.5px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:4px 0 12px 42px;border-left:2px solid var(--sky);margin-left:13px}
+ol.steps>li:last-child{border-left-color:transparent}
+ol.steps>li::before{content:counter(s);position:absolute;left:-14px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.keyref{color:#b42318;font-weight:700;margin:10px 0 14px;font-size:14.6px}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out div{border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:14.5px}
+.box{border-radius:9px;padding:11px 15px;margin:14px 0;font-size:14.6px;border:1px solid}
+.box>b:first-child{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.box ul{margin:4px 0 0;padding-left:20px}.box li{margin:2px 0}
+.cp{background:#e9f6ee;border-color:#9fd0b0;color:#165c36}
+.pr{background:#f2ecfb;border-color:#c9b5ec}.pr>b:first-child{color:#4b2a86}
+.ex{background:#eaf4ff;border-color:#a9cdf0}.ex>b:first-child{color:#0f4c81}
+.inf{background:#fff7e3;border-color:#f0d58e}.inf>b:first-child{color:#8a5a00}
+.fix{background:#fdecec;border-color:#efb4b4}.fix>b:first-child{color:#8a1f1f}
+.pb{background:#f8fafc;border:1px dashed #7f99b5}.pb>b:first-child{color:#0b2a4a}
+.bp{background:#e7f6f6;border-color:#8fcfcf;border-left:5px solid #0f7c7c}.bp>b:first-child{color:#0f6464}
+.gr{background:#fff1f1;border-color:#f1b9b9;border-left:5px solid #b42318}.gr>b:first-child{color:#b42318}
+.sk{background:#eef0ff;border-color:#b8c0f5;border-left:5px solid #4338ca}.sk>b:first-child{color:#3730a3}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:.86em;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre{background:#0f1b2a;color:#e3ecf5;border-radius:9px;padding:13px 16px;font:12.8px/1.55 "Cascadia Code",Consolas,monospace;overflow:auto}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.3px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--blue);color:#fff;font-weight:600}tr:nth-child(even) td{background:#f8fafc}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#fde2e2;color:#8a1f1f}
+.tag.g{background:#dff3e6;color:#165c36}.tag.b{background:#dcebf9;color:#0f4c81}
+.tag.p{background:#f2ecfb;color:#4b2a86}.tag.y{background:#fff1d6;color:#8a5a00}
+.tag.i{background:#e3e6ff;color:#3730a3}
+.tl{display:flex;gap:4px;margin:10px 0 4px}
+.tl div{border-radius:7px;padding:8px 5px;font-size:11.8px;line-height:1.3;color:#fff;text-align:center}
+.tl b{display:block;font-size:12.5px}
+.c1{background:#5b6878}.c2{background:#2f75b5}.c3{background:#0f4c81}.c4{background:#165c36}.c5{background:#6b46a8}
+.tlsum{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.schem{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfe;margin:12px 0}
+.schem svg{width:100%;height:auto;display:block}
+.schem figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+a{color:var(--blue)}
+footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding-top:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}.grid,.tri,.out{grid-template-columns:1fr}main{padding:22px 18px}.tl{flex-wrap:wrap}}
+@media print{nav{display:none}.layout{display:block}header,.tl div,th,h2 .num{-webkit-print-color-adjust:exact;print-color-adjust:exact}pre{white-space:pre-wrap}}
+
+</style>
+</head>
+<body>
+<header><div class="hw">
+<div class="kicker">AI-Driven Frontend Development · Hands-on lab</div>
+<span class="badge">Role-based lab · Frontend developer · 3 hours 15 minutes</span>
+<h1>Hands-On Lab: Skills for Intake and Plan, Subagents for the Build</h1>
+<div class="sub">Story intake and the implementation plan are Agent Skills. After a person approves the plan, three project subagents in <code>.cursor/agents/*.md</code> do the work: one implements, one tests, and a separate one validates.</div>
+<div class="flow"><span>Jira story &amp; Figma design</span><i>→</i><span>Skill: intake</span><i>→</i><span>Skill: plan</span><i>→</i><span>Approve</span><i>→</i><span>Subagent: implement</span><i>→</i><span>Subagent: test</span><i>→</i><span>Subagent: validate</span></div>
+</div></header>
+
+<div class="layout">
+<nav><b>Guide contents</b><ul>
+<li><span class="k">0</span><a href="#tool">Which tool</a></li>
+<li><span class="k">1</span><a href="#plain">Plain language</a></li>
+<li><span class="k">2</span><a href="#produce">What you produce</a></li>
+<li><span class="k">3</span><a href="#files">Repo files</a></li>
+<li><span class="k">4</span><a href="#setup">Setup &amp; baseline</a></li>
+<li><span class="k">0</span><a href="#s0">Briefing</a><span class="t">15m</span></li>
+<li><span class="k">1</span><a href="#s1">MCP &amp; app</a><span class="t">15m</span></li>
+<li><span class="k">1b</span><a href="#nofile">No-MCP files</a></li>
+<li><span class="k">2</span><a href="#s2">Story intake</a><span class="t">20m</span></li>
+<li><span class="k">3</span><a href="#s3">Rules</a><span class="t">15m</span></li>
+<li><span class="k">4</span><a href="#s4">Plan</a><span class="t">20m</span></li>
+<li><span class="k">5</span><a href="#s5">Approve</a><span class="t">5m</span></li>
+<li><span class="k">6</span><a href="#s6">Implementer</a><span class="t">35m</span></li>
+<li><span class="k">7</span><a href="#s7">Tester</a><span class="t">25m</span></li>
+<li><span class="k">8</span><a href="#s8">Record gates</a><span class="t">10m</span></li>
+<li><span class="k">9</span><a href="#s9">Validator</a><span class="t">25m</span></li>
+<li><span class="k">10</span><a href="#s10">Readout</a><span class="t">10m</span></li>
+<li><span class="k">✓</span><a href="#done">Definition of done</a></li>
+<li><span class="k">?</span><a href="#trouble">Troubleshooting</a></li>
+<li><span class="k">C</span><a href="#close">Closing</a></li>
+<li><span class="k">+</span><a href="#pr">Optional · pull request</a></li>
+<li><span class="k">S</span><a href="#sdk">Appendix · SDK</a></li>
+</ul></nav>
+
+<main>
+
+<section id="tool">
+<h2 style="margin-top:0"><span class="num">0</span><span class="ttl">This hands-on uses Cursor</span></h2>
+<div class="intro">Every step below is written for <strong>Cursor</strong>: Agent chat, <code>.cursor/skills</code>, <code>.cursor/rules</code>, <code>.cursor/agents</code>, and Cursor’s MCP settings. The StayView work does not change if you use GitHub Copilot or Claude Code. The folders and the way you start a clean context do.</div>
+<div class="tri">
+<div><b>What happens</b>You read the lab as written. If your tool is not Cursor, you copy each skill, rule, and subagent into that tool’s folder before you run it.</div>
+<div><b>How it works</b>The story, the plan, the flag, the tests, and the report stay the same. Only the path of the markdown and the launch command change.</div>
+<div><b>Why it matters</b>A skill left in <code>.cursor/</code> is invisible to Copilot and to Claude Code. A validator that continues the tester’s chat is still a failed lab.</div>
+</div>
+<table>
+<tr><th>This guide says</th><th>Cursor</th><th>GitHub Copilot</th><th>Claude Code</th></tr>
+<tr><td>Where you work</td><td>Cursor Agent, in this repo</td><td>Copilot Chat, agent mode, in VS Code, in this repo</td><td>Claude Code, in this repo</td></tr>
+<tr><td>Rules</td><td><code>.cursor/rules/*.mdc</code></td><td><code>.github/copilot-instructions.md</code>, or one file per rule in <code>.github/instructions/*.instructions.md</code></td><td>The same constraints in <code>CLAUDE.md</code> so every session loads them</td></tr>
+<tr><td>Skills</td><td><code>.cursor/skills/&lt;name&gt;/skill.md</code>. Name the skill in a later Agent turn.</td><td><code>.github/skills/&lt;name&gt;/SKILL.md</code>. Copy the same text. Copilot expects the filename <code>SKILL.md</code>.</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code>. Copy the same text. Claude Code expects <code>SKILL.md</code>.</td></tr>
+<tr><td>Subagents</td><td><code>.cursor/agents/&lt;name&gt;.md</code>, launched with <code>/name</code></td><td><code>.github/agents/&lt;name&gt;.agent.md</code>. Select that custom agent. A new chat is a new agent.</td><td><code>.claude/agents/&lt;name&gt;.md</code>. Ask for that subagent in a new task. Do not resume the tester.</td></tr>
+<tr><td>MCP</td><td>Cursor Settings → Tools &amp; MCP</td><td><code>.vscode/mcp.json</code></td><td><code>.mcp.json</code> in the repo</td></tr>
+<tr><td>Attach a file</td><td><code>@docs/workshop-config.json</code></td><td>Add context, or <code>#file:docs/workshop-config.json</code></td><td><code>@docs/workshop-config.json</code></td></tr>
+<tr><td>SDK appendix</td><td><code>@cursor/sdk</code> and <code>CURSOR_API_KEY</code></td><td>Skip that appendix. The script is Cursor-only.</td><td>Skip that appendix. The script is Cursor-only.</td></tr>
+</table>
+<p>The no-MCP files stay in <code>docs/jira_figma_artifacts/</code> in every tool. The fork, the clone, <code>npm</code>, Playwright, the feature flag, and the pull request on your own copy stay the same.</p>
+<div class="box gr"><b>Guardrail</b>Intake and the plan still finish, and a person still approves, before implementation. The tester and the validator are still two launches. In Copilot that is two chats. In Claude Code that is two subagent tasks. Do not resume the tester to write the report.</div>
+</section>
+
+<section id="plain">
+<h2><span class="num">1</span><span class="ttl">The whole hands-on</span></h2>
+<div class="intro">You are a frontend developer on <strong>StayView</strong>, a brownfield Next.js hotel app. The instructor already created a Jira story and a Figma frame for a redesigned <code>/rooms</code> page. You do not invent a new ticket or a new design file. You use Cursor to read those systems, write a plan a human must approve, then hand implementation, testing, and validation to <strong>three separate subagents</strong> defined as markdown files. Story intake and planning are skills. They are not subagents.</div>
+
+<p>The parent Agent stays the control plane. It runs the intake skill and the planner skill in this chat, then launches one subagent at a time and waits for the result. The tester does not grade its own work. Validation is a second subagent with a clean context window.</p>
+
+<h3>Problem statement</h3>
+<p>The room listing already works. Replacing it in one unreviewed Agent pass would mix a redesign with the stable V1 page, skip acceptance criteria that live in Jira, and leave no proof that tests, lint, or the design actually passed. The lab exists to practise the control plane around AI-assisted frontend work: source of truth, plan, approval, flag, tests, and an honest report. It is not a prompt-writing contest and it is not a greenfield app. Putting intake and the plan in subagents would also be the wrong tool: those steps are single-purpose procedures that must stay in the parent conversation, where you can read the acceptance criteria before you approve anything.</p>
+
+<h3>The Jira issue</h3>
+<p>The issue is <code>STAY-4</code>. That is <code>jiraIssueKey</code> in <code>docs/workshop-config.json</code>. Open it in the browser and fetch it with Atlassian MCP. The plan is <code>docs/PLAN-STAY-4.md</code>. The report is <code>docs/REPORT-STAY-4.md</code>.</p>
+
+<h3>Skill or subagent — the split for this lab</h3>
+<table>
+<tr><th>Use a skill when</th><th>Use a subagent when</th></tr>
+<tr><td>The step is one procedure, finishes in the parent chat, and you need the result in front of you before the next decision.</td><td>The step is multi-file or noisy, and the parent should receive a summary instead of every intermediate tool result.</td></tr>
+<tr><td>Story intake and the plan. A subagent would hide the acceptance criteria in another context window, which is exactly what the approval gate needs to see.</td><td>Implementation, test execution, and an independent check of that work. Test and validation are two files so the checker does not share the author’s reasoning.</td></tr>
+</table>
+<p>A <strong>skill</strong> is <code>.cursor/skills/&lt;name&gt;/SKILL.md</code> with a YAML <code>description</code>. A <strong>subagent</strong> is <code>.cursor/agents/&lt;name&gt;.md</code> with YAML frontmatter (<code>name</code>, <code>description</code>, and optionally <code>model</code>, <code>readonly</code>, <code>is_background</code>). The parent delegates with <code>/name</code> or by asking for that subagent by name. Each subagent starts with a clean context: it does not see the parent chat unless the launch prompt includes the paths it needs. Project files live in <code>.cursor/agents/</code>. Do not put these agents in your user home folder, and do not use a <code>tools:</code> field (that is a different product’s syntax).</p>
+
+<h3>What each piece is expected to do</h3>
+<table>
+<tr><th>Piece</th><th>Kind</th><th>Expected to do</th></tr>
+<tr><td>Atlassian MCP</td><td>Tool</td><td>Return the live <code>STAY-4</code> summary, description, and acceptance criteria</td></tr>
+<tr><td>Figma MCP</td><td>Tool</td><td>Return design context for <code>figmaDesignUrl</code> (Room Listing Page V2)</td></tr>
+<tr><td><code>stayview-story-intake</code></td><td><span class="tag i">Skill</span></td><td>Read config, call both MCPs, list acceptance criteria, file impact, and design deltas. No code. No subagent.</td></tr>
+<tr><td>Rules</td><td>Rules</td><td><code>analytics-standards.mdc</code> and <code>testing-standards.mdc</code> constrain later edits</td></tr>
+<tr><td><code>stayview-impl-planner</code></td><td><span class="tag i">Skill</span></td><td>Write <code>docs/PLAN-STAY-4.md</code> only. No subagent.</td></tr>
+<tr><td>Human approval</td><td>Person</td><td>A person signs the plan before any subagent edits application files</td></tr>
+<tr><td><code>stayview-implementer</code></td><td><span class="tag p">Subagent</span></td><td>One pass: register <code>room-listing-v2</code>, add <code>RoomCardV2</code>, branch <code>app/rooms/page.tsx</code>. Does not write tests or the report.</td></tr>
+<tr><td><code>stayview-tester</code></td><td><span class="tag p">Subagent</span></td><td>Add behaviour tests and run unit, lint, typecheck, build, and Playwright. Returns evidence. Does not write <code>REPORT-STAY-4.md</code>.</td></tr>
+<tr><td><code>stayview-validator</code></td><td><span class="tag p">Subagent</span></td><td>A separate file and a later launch. Checks the diff against the plan, records UI and Core Web Vitals honestly, and writes <code>docs/REPORT-STAY-4.md</code>.</td></tr>
+</table>
+
+<div class="box sk"><b>Three subagents, two of them for proof</b>
+<ul>
+<li><code>.cursor/agents/stayview-implementer.md</code> — builds the flagged UI after approval</li>
+<li><code>.cursor/agents/stayview-tester.md</code> — tests only</li>
+<li><code>.cursor/agents/stayview-validator.md</code> — validation only, launched after the tester has returned</li>
+</ul>
+Do not merge the tester and the validator into one markdown file. Do not launch them in parallel: they share this checkout and port 3000, and the validator must see the tester’s evidence.</div>
+
+<div class="box inf"><b>Important scope</b>StayView is a synthetic training app. Participants do not create Jira or Figma assets and do not edit <code>docs/workshop-config.json</code>. Skills and subagent files stay in your clone. Do not push them upstream unless the instructor asks. The redesign is whatever <code>STAY-4</code> and the Figma frame say.</div>
+
+<h3>What are we doing?</h3>
+<ul>
+<li>Opening the StayView repo root and running the existing room listing.</li>
+<li>Connecting Atlassian and Figma MCP and reading <code>STAY-4</code> plus the V2 frame.</li>
+<li>Authoring two skills (intake and plan), two rules, and three subagent markdown files.</li>
+<li>Approving the plan, then launching the implementer, the tester, and the validator as three separate delegations.</li>
+<li>Keeping V1 when <code>room-listing-v2</code> is off, and writing an evidence report where PASS requires proof.</li>
+</ul>
+<h3>Why are we doing it?</h3>
+<p>A parent Agent that also writes the code, the tests, and the report will tend to mark its own work done. A subagent for tests and a different subagent for validation split those jobs into two context windows. Intake and planning stay skills because you have to read them before you approve. A report that says PASS without command output still fails the lab. BLOCKED, with the reason and the next action, is a successful result.</p>
+</section>
+
+<section id="produce">
+<h2><span class="num">2</span><span class="ttl">What you produce</span></h2>
+<div class="out">
+<div><strong>Live story and design intake</strong><br>Jira and Figma via MCP, through the intake skill. Local markdown is not the source of truth.</div>
+<div><strong>Two skills, two rules, three subagents</strong><br>Intake and planner skills. Analytics and testing rules. Implementer, tester, and validator markdown files.</div>
+<div><strong>An approved plan</strong><br><code>docs/PLAN-STAY-4.md</code> before any subagent touches application code.</div>
+<div><strong>Flagged V2 UI</strong><br>Written by <code>stayview-implementer</code>. <code>room-listing-v2</code> registered in <code>lib/feature-flags.ts</code>, default off.</div>
+<div><strong>Test evidence from a different subagent</strong><br><code>stayview-tester</code> runs the commands and returns snippets. The parent records them.</div>
+<div><strong>Validation from a third subagent</strong><br><code>stayview-validator</code> writes <code>docs/REPORT-STAY-4.md</code> for <code>STAY-4</code>. It does not reuse the tester’s context.</div>
+</div>
+
+<h3>How a request moves through this lab</h3>
+<figure class="schem">
+<svg viewBox="0 0 1000 168" role="img" aria-label="Subagent lab outline" font-family="Segoe UI,Arial" font-size="13">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6878"/></marker></defs>
+<g text-anchor="middle">
+<rect x="8" y="28" width="140" height="108" rx="10" fill="#eef0ff" stroke="#4338ca"/>
+<text x="78" y="52" font-weight="700" fill="#3730a3">Intake</text>
+<text x="78" y="72" font-size="12" fill="#3730a3">SKILL</text>
+<text x="78" y="92" font-size="11.5" fill="#5b6878">story-intake</text>
+<text x="78" y="110" font-size="11.5" fill="#5b6878">parent chat</text>
+<text x="78" y="126" font-size="11.5" fill="#5b6878">no subagent</text>
+<rect x="162" y="28" width="140" height="108" rx="10" fill="#eef0ff" stroke="#4338ca"/>
+<text x="232" y="52" font-weight="700" fill="#3730a3">Plan</text>
+<text x="232" y="72" font-size="12" fill="#3730a3">SKILL</text>
+<text x="232" y="92" font-size="11.5" fill="#5b6878">impl-planner</text>
+<text x="232" y="110" font-size="11.5" fill="#5b6878">PLAN-STAY-4.md</text>
+<text x="232" y="126" font-size="11.5" fill="#5b6878">no subagent</text>
+<rect x="316" y="28" width="120" height="108" rx="10" fill="#fff7e3" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="376" y="58" font-weight="700" fill="#8a5a00">Approve</text>
+<text x="376" y="80" font-size="12">human only</text>
+<text x="376" y="100" font-size="11.5" fill="#5b6878">before any</text>
+<text x="376" y="116" font-size="11.5" fill="#5b6878">subagent edits</text>
+<rect x="450" y="28" width="170" height="108" rx="10" fill="#f2ecfb" stroke="#6b46a8"/>
+<text x="535" y="52" font-weight="700" fill="#4b2a86">Implementer</text>
+<text x="535" y="72" font-size="12" fill="#4b2a86">SUBAGENT</text>
+<text x="535" y="92" font-size="11.5" fill="#5b6878">stayview-implementer.md</text>
+<text x="535" y="110" font-size="11.5" fill="#5b6878">flag · RoomCardV2</text>
+<text x="535" y="126" font-size="11.5" fill="#5b6878">no tests, no report</text>
+<rect x="634" y="28" width="170" height="108" rx="10" fill="#f2ecfb" stroke="#6b46a8"/>
+<text x="719" y="52" font-weight="700" fill="#4b2a86">Tester</text>
+<text x="719" y="72" font-size="12" fill="#4b2a86">SUBAGENT</text>
+<text x="719" y="92" font-size="11.5" fill="#5b6878">stayview-tester.md</text>
+<text x="719" y="110" font-size="11.5" fill="#5b6878">Vitest · Playwright</text>
+<text x="719" y="126" font-size="11.5" fill="#5b6878">returns evidence</text>
+<rect x="818" y="28" width="172" height="108" rx="10" fill="#e9f6ee" stroke="#165c36"/>
+<text x="904" y="52" font-weight="700" fill="#165c36">Validator</text>
+<text x="904" y="72" font-size="12" fill="#165c36">SUBAGENT</text>
+<text x="904" y="92" font-size="11.5" fill="#5b6878">stayview-validator.md</text>
+<text x="904" y="110" font-size="11.5" fill="#5b6878">own context window</text>
+<text x="904" y="126" font-size="11.5" fill="#5b6878">REPORT-STAY-4.md</text>
+<line x1="148" y1="82" x2="160" y2="82" stroke="#5b6878" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="302" y1="82" x2="314" y2="82" stroke="#5b6878" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="436" y1="82" x2="448" y2="82" stroke="#8a5a00" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="620" y1="82" x2="632" y2="82" stroke="#5b6878" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="804" y1="82" x2="816" y2="82" stroke="#5b6878" stroke-width="2" marker-end="url(#ar)"/>
+</g>
+</svg>
+<figcaption>Indigo boxes are skills in the parent chat. Purple boxes are subagent files. The validator runs only after the tester has finished. Dashed Approve is the human gate.</figcaption>
+</figure>
+
+<h3>Lab timeline (3 hours 15 minutes)</h3>
+<div class="tl">
+<div class="c1" style="flex:15"><b>0</b>Briefing<br>15</div>
+<div class="c2" style="flex:15"><b>1</b>MCP setup<br>15</div>
+<div class="c5" style="flex:20"><b>2</b>Intake skill<br>20</div>
+<div class="c3" style="flex:15"><b>3</b>Rules<br>15</div>
+<div class="c5" style="flex:20"><b>4</b>Plan skill<br>20</div>
+<div class="c1" style="flex:5"><b>5</b>Approve<br>5</div>
+<div class="c3" style="flex:35"><b>6</b>Implementer<br>35</div>
+<div class="c4" style="flex:25"><b>7</b>Tester<br>25</div>
+<div class="c4" style="flex:10"><b>8</b>Record<br>10</div>
+<div class="c4" style="flex:25"><b>9</b>Validator<br>25</div>
+<div class="c1" style="flex:10"><b>10</b>Readout<br>10</div>
+</div>
+<p class="tlsum"><strong>Timed lab: 195 minutes</strong> (sections 0–10). Sections 1–2 of this guide are the explanation you use during the 15-minute briefing. Tool installs, including <code>npx playwright install chromium</code>, happen <a href="#setup">before the session</a>.</p>
+<div class="box gr"><b>Guardrail</b><strong>PASS requires execution evidence.</strong> The tester may claim a command passed. The validator may record PASS only when the output, the screenshot, or the Lighthouse run is actually there. Otherwise the status is FAIL or BLOCKED.</div>
+</section>
+
+<section id="files">
+<h2><span class="num">3</span><span class="ttl">What the repo files are</span></h2>
+<p>Open the folder that contains <code>package.json</code>. A zip download is often named <code>stayview-main</code>, not <code>stayview</code>. Opening a parent folder makes MCP, skills, and subagents miss the project.</p>
+
+<h3>3.1 Brownfield application</h3>
+<table>
+<tr><th>Path</th><th>Responsibility</th></tr>
+<tr><td><code>app/rooms/page.tsx</code></td><td>Room listing. Already a client component. Tracks <code>room_listing</code>, renders <code>FilterBar</code> and <code>RoomCard</code>. The implementer branches V2 here.</td></tr>
+<tr><td><code>components/RoomCard.tsx</code></td><td>Current card. Compare it to the Figma frame. Do not replace it in place; add <code>RoomCardV2</code> so the flag can turn V2 off.</td></tr>
+<tr><td><code>components/FilterBar.tsx</code></td><td>Category, bed, price, and guests. Amenity chips are a known gap (see the comment in <code>e2e/rooms.spec.ts</code>) and are in scope only if <code>STAY-4</code> requires them.</td></tr>
+<tr><td><code>lib/feature-flags.ts</code></td><td><code>isFeatureEnabled()</code> reads <code>NEXT_PUBLIC_FF_&lt;KEY&gt;</code> first, then the <code>FLAGS</code> map. <code>room-listing-v2</code> is <strong>not registered yet</strong>. The implementer adds it, default <code>enabled: false</code>.</td></tr>
+<tr><td><code>lib/analytics.ts</code></td><td><code>trackPageView</code>, <code>trackClick</code>, <code>trackFormSubmit</code>. Names already follow <code>{page}_{element}_{action}</code>.</td></tr>
+<tr><td><code>docs/cwv-baseline.json</code></td><td>Thresholds and a previous measurement. It is a baseline, not your result. The validator must not copy it into Observed.</td></tr>
+</table>
+
+<h3>3.2 Instructor files — read, do not edit</h3>
+<table>
+<tr><th>Path</th><th>Contents and use</th></tr>
+<tr><td><code>docs/workshop-config.json</code></td><td><code>jiraIssueKey</code> (<code>STAY-4</code>), <code>figmaDesignUrl</code>, <code>featureFlagKey</code> (<code>room-listing-v2</code>). Do not edit.</td></tr>
+<tr><td><code>docs/MCP_SETUP.md</code></td><td>OAuth steps for Atlassian and Figma.</td></tr>
+<tr><td><code>.cursor/mcp.json</code></td><td>Already points at Atlassian and Figma MCP. Enable and sign in.</td></tr>
+<tr><td><code>.cursor/rules/mcp-workflow.mdc</code></td><td>Always applied. Fetch Jira and Figma before planning or implementing. The report names the MCP tools used.</td></tr>
+<tr><td><code>.cursor/rules/react-conventions.mdc</code></td><td>Example frontmatter. Tailwind, <code>@/</code> imports, co-located tests.</td></tr>
+<tr><td><code>.cursor/rules/typescript-standards.mdc</code></td><td>Strict TypeScript. No <code>any</code>. Explicit return types on exported functions.</td></tr>
+</table>
+
+<h3>3.3 Files you create in this lab</h3>
+<table>
+<tr><th>File</th><th>Kind</th><th>Learning goal</th></tr>
+<tr><td><code>.cursor/skills/stayview-story-intake/SKILL.md</code></td><td><span class="tag i">Skill</span></td><td>MCP intake in the parent chat. Never a subagent. Never implements code.</td></tr>
+<tr><td><code>.cursor/skills/stayview-impl-planner/SKILL.md</code></td><td><span class="tag i">Skill</span></td><td>Plan only. Writes <code>docs/PLAN-STAY-4.md</code>. Never a subagent.</td></tr>
+<tr><td><code>.cursor/rules/analytics-standards.mdc</code></td><td>Rule</td><td><code>trackPageView</code> on mount; event names <code>{page}_{element}_{action}</code>; client components only.</td></tr>
+<tr><td><code>.cursor/rules/testing-standards.mdc</code></td><td>Rule</td><td>Co-located Vitest and Testing Library. Behaviour queries. Flag on and flag off.</td></tr>
+<tr><td><code>.cursor/agents/stayview-implementer.md</code></td><td><span class="tag p">Subagent</span></td><td>Implements the approved plan. Does not own tests or the report.</td></tr>
+<tr><td><code>.cursor/agents/stayview-tester.md</code></td><td><span class="tag p">Subagent</span></td><td>Tests and command evidence only. Separate from the validator.</td></tr>
+<tr><td><code>.cursor/agents/stayview-validator.md</code></td><td><span class="tag p">Subagent</span></td><td>Independent check and <code>docs/REPORT-STAY-4.md</code>. Separate from the tester.</td></tr>
+<tr><td><code>docs/screenshot-rooms-v2.png</code></td><td>Evidence</td><td>Rendered page with the flag on. You capture it; the validator may only cite it.</td></tr>
+</table>
+
+<p>Subagent frontmatter for every file in this lab uses <code>model: inherit</code> and <code>is_background: false</code> so the parent waits and uses the same model. <code>readonly</code> stays <code>false</code> because the implementer and tester edit files and the validator writes the report. A sharp <code>description</code> is what stops the parent from delegating intake or planning to these files.</p>
+
+<h3>3.4 Tests already in the repo</h3>
+<table>
+<tr><th>File</th><th>Expected state at the start</th><th>Meaning</th></tr>
+<tr><td><code>components/*.test.tsx</code>, <code>lib/*.test.ts</code></td><td><code>npm test</code> passes</td><td>Baseline unit tests. The tester adds V2 coverage beside them.</td></tr>
+<tr><td><code>e2e/rooms.spec.ts</code></td><td><code>npm run test:e2e</code> passes after Chromium is installed</td><td>V1 listing. The tester adds <code>e2e/rooms-v2.spec.ts</code> and leaves these V1 cases intact.</td></tr>
+</table>
+</section>
+
+<section id="setup">
+<h2><span class="num">4</span><span class="ttl">Setup and starting state</span><span class="tm pre">Before the session</span></h2>
+<h3>Fork and clone</h3>
+<div class="box inf"><b>Instructor repository</b><a href="https://github.com/Jayasurya-Thirumaran-Accenture/stayview">https://github.com/Jayasurya-Thirumaran-Accenture/stayview</a></div>
+<p>Fork the instructor repository so you have your own copy on GitHub. Clone that fork and do the lab there. The optional pull request at the end stays on your copy. It is not opened against the instructor repository.</p>
+<ol class="steps">
+<li>Open the instructor repository: <a href="https://github.com/Jayasurya-Thirumaran-Accenture/stayview">https://github.com/Jayasurya-Thirumaran-Accenture/stayview</a>.</li>
+<li>Click <strong>Fork</strong>. That creates the repository under your GitHub account.</li>
+<li>Clone your fork, then open that folder in Cursor.</li>
+</ol>
+<pre><code>git clone https://github.com/YOUR-GITHUB-USERNAME/stayview.git
+cd stayview</code></pre>
+<p><code>origin</code> is your fork. The rest of this lab runs inside this clone. The folder that contains <code>package.json</code> is the repo root.</p>
+
+<h3>Prerequisites</h3>
+<ul>
+<li>Cursor desktop, with Agent available. Subagents are launched from Agent, not from a plain chat that cannot delegate. If <code>Ctrl+I</code> does not open Agent, use the mode toggle in the chat panel.</li>
+<li>A GitHub account. Node.js 20+ and npm. Git.</li>
+<li>Atlassian Cloud and Figma accounts that can open the links in <code>docs/workshop-config.json</code>.</li>
+<li>Playwright’s Chromium browser, installed before the tester runs. The npm package alone does not download the browser.</li>
+</ul>
+
+<h3>Install and confirm the app</h3>
+<p>Run these from the cloned folder, the one that contains <code>package.json</code>.</p>
+<pre><code>npm install
+npx playwright install chromium
+npm run dev</code></pre>
+<p>Open <a href="http://localhost:3000/rooms">http://localhost:3000/rooms</a>. You should see “Our Rooms &amp; Suites” and the current cards. Stop this server before the tester runs Playwright (see the flag note below).</p>
+
+<h3>Connect MCP</h3>
+<ol class="steps">
+<li>Cursor Settings → Tools &amp; MCP. Enable <code>atlassian</code> and <code>figma</code>. Connect and complete OAuth. Use Jira Cloud, not Data Center.</li>
+<li>In Agent, attach <code>@docs/workshop-config.json</code> and ask for the Jira issue named in <code>jiraIssueKey</code> and Figma design context for <code>figmaDesignUrl</code>. This smoke test is not the intake skill and not a subagent.</li>
+</ol>
+<div class="box fix"><b>If connect fails</b>Command Palette → <strong>Clear All MCP Tokens</strong>, then reconnect. If the issue or file is “not found”, ask the instructor. Do not edit <code>workshop-config.json</code>.</div>
+
+<h3>Flag commands — PowerShell, Command Prompt, and bash</h3>
+<p><code>isFeatureEnabled("room-listing-v2")</code> checks <code>NEXT_PUBLIC_FF_ROOM_LISTING_V2</code>. The Unix prefix <code>VAR=value npm run …</code> does nothing useful in PowerShell.</p>
+<p><strong>PowerShell:</strong></p>
+<pre><code>$env:NEXT_PUBLIC_FF_ROOM_LISTING_V2="true"; npm run dev</code></pre>
+<p><strong>Command Prompt:</strong></p>
+<pre><code>set NEXT_PUBLIC_FF_ROOM_LISTING_V2=true &amp;&amp; npm run dev</code></pre>
+<p><strong>bash or macOS / Linux:</strong></p>
+<pre><code>NEXT_PUBLIC_FF_ROOM_LISTING_V2=true npm run dev</code></pre>
+<p>To turn the flag off in PowerShell: <code>Remove-Item Env:NEXT_PUBLIC_FF_ROOM_LISTING_V2</code>. The tester’s instructions must use the shell that is actually running. On this machine that is PowerShell.</p>
+
+<div class="box gr"><b>Playwright reuses an already running dev server</b><code>playwright.config.ts</code> sets <code>reuseExistingServer</code> when you are not in CI, and its <code>webServer</code> command is plain <code>npm run dev</code>. If a server is still on port 3000, a flagged <code>test:e2e</code> hits V1. The tester subagent must stop that server before flagged end-to-end. Say so in <code>stayview-tester.md</code>.</div>
+</section>
+
+<section id="s0">
+<h2><span class="num">0</span><span class="ttl">Briefing</span><span class="tm">15 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>Participants state the problem, name Jira issue <code>STAY-4</code>, and which steps are skills versus subagents.</div>
+<div><b>How it works</b>Intake and plan stay in the parent chat as skills. After approval, three markdown agents run one after another. Test and validation are not the same file.</div>
+<div><b>Why it matters</b>A subagent does not see the parent transcript. If intake lived in a subagent, the approval conversation would not contain the acceptance criteria unless someone copied them back.</div>
+</div>
+<p class="quote">“Skills decide what is true and what will be built. Subagents do the noisy work. The tester does not get to be the validator.”</p>
+<div class="box cp"><b>Checkpoint</b>You can name the two skill folders and the three agent filenames, and you can say why intake is not <code>.cursor/agents/stayview-story-intake.md</code>.</div>
+</section>
+
+<section id="s1">
+<h2><span class="num">1</span><span class="ttl">Readiness, MCP, and baseline</span><span class="tm">15 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>The app loads <code>/rooms</code>. Both MCP servers return live data for the keys in <code>workshop-config.json</code>.</div>
+<div><b>How it works</b><code>.cursor/mcp.json</code> is already wired. You enable the servers and complete OAuth. This check is a short Agent prompt, not a skill and not a subagent.</div>
+<div><b>Why it matters</b>The intake skill cannot be checked if the tools are not authenticated. Fix access now.</div>
+</div>
+<ol class="steps">
+<li>Confirm the workspace root contains <code>package.json</code>. If the folder is <code>stayview-main</code>, that folder is the root.</li>
+<li>If you have not already: <code>npm install</code>, <code>npx playwright install chromium</code>, <code>npm run dev</code>. Open <a href="http://localhost:3000/rooms">localhost:3000/rooms</a>.</li>
+<li>In a browser, open the Jira issue and the Figma link from <code>docs/workshop-config.json</code>.</li>
+<li>Enable and authenticate <code>atlassian</code> and <code>figma</code>.</li>
+<li>Smoke-test in Agent with <code>@docs/workshop-config.json</code> attached. Ask for the live issue and the live frame. Write that request yourself. Do not create a subagent for this check.</li>
+</ol>
+<div class="box pb"><b>The check must return</b><ul>
+<li>Acceptance criteria for the issue named in <code>jiraIssueKey</code></li>
+<li>A short description of the frame at <code>figmaDesignUrl</code>, compared with <code>@components/RoomCard.tsx</code></li>
+<li>No new Jira or Figma assets, and no application edits</li>
+</ul></div>
+<div class="box cp"><b>Checkpoint</b>App on localhost:3000. Both MCP servers connected. You have seen live acceptance criteria and a design summary.</div>
+<div class="box inf"><b>Not using MCP</b>Skip the OAuth steps. Follow <a href="#nofile">No-MCP files</a>, then continue at section 2.</div>
+</section>
+
+<section id="nofile">
+<h2><span class="num">1b</span><span class="ttl">No-MCP path: story and design files</span></h2>
+<p>Use this section when you cannot wire MCP or do not want to. People who connected Atlassian and Figma stay on section 1 and do not download these files.</p>
+<table>
+<tr><th>File from the LMS</th><th>What it is</th><th>Put it here</th></tr>
+<tr><td><code>JIRA-4.md</code></td><td>The Jira story as markdown, including acceptance criteria for <code>STAY-4</code></td><td><code>docs/jira_figma_artifacts/JIRA-4.md</code></td></tr>
+<tr><td><code>figma-stay4-spec.md</code></td><td>The written spec for the Room Listing V2 frame</td><td><code>docs/jira_figma_artifacts/figma-stay4-spec.md</code></td></tr>
+<tr><td><code>figma-stay4-design.png</code></td><td>The Figma design as an image</td><td><code>docs/jira_figma_artifacts/figma-stay4-design.png</code></td></tr>
+</table>
+<ol class="steps">
+<li>Download <code>JIRA-4.md</code>, <code>figma-stay4-spec.md</code>, and <code>figma-stay4-design.png</code> from the LMS.</li>
+<li>Create <code>docs/jira_figma_artifacts/</code> and copy all three into it. Keep the filenames. Do not edit <code>workshop-config.json</code>.</li>
+<li>Point story intake at that folder. Attach the three files. The planner uses the same folder. Neither skill calls Atlassian or Figma MCP.</li>
+<li>The plan must say the source was these files. The validator compares <code>/rooms</code> with <code>figma-stay4-design.png</code>, names the three files in the report, and marks MCP tools as not used.</li>
+</ol>
+<div class="box gr"><b>Guardrail</b>These three files are the only stand-in for Jira and Figma. The implementer still follows <code>docs/PLAN-STAY-4.md</code>, not a fresh reading of this HTML guide.</div>
+</section>
+
+<section id="s2">
+<h2><span class="num">2</span><span class="ttl">Story intake is a skill</span><span class="tm">20 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>You can explain how <code>/rooms</code> loads data, where analytics fire, and how flags work. The intake skill returns acceptance criteria, a file-impact map, and design deltas in this chat.</div>
+<div><b>How it works</b>You type <code>.cursor/skills/stayview-story-intake/SKILL.md</code> in the editor, then ask Agent to run it in a later turn. Do not ask Agent to create the skill. You do not create <code>.cursor/agents/</code> in this section.</div>
+<div><b>Why it matters</b>Intake is a single procedure whose output you must read before planning. A subagent would spend a context window on a step that has to stay visible here.</div>
+</div>
+<ol class="steps">
+<li><strong>Architecture, in Agent.</strong> Ask how <code>/rooms</code> gets data and how styling is done. Attach <code>@app/rooms/page.tsx</code>, <code>@components/RoomCard.tsx</code>, <code>@components/FilterBar.tsx</code>, <code>@lib/feature-flags.ts</code>, and <code>@lib/analytics.ts</code>.</li>
+<li><strong>Write the skill yourself.</strong> In the editor, create <code>.cursor/skills/stayview-story-intake/SKILL.md</code> from the hints below. Do not ask Agent to draft it. Do not run the intake, and do not write an agent file.</li>
+<li><strong>Run the skill</strong> in a separate turn. Attach <code>@docs/workshop-config.json</code> and name the skill. On the no-MCP path, also attach <code>@docs/jira_figma_artifacts/JIRA-4.md</code>, <code>@docs/jira_figma_artifacts/figma-stay4-spec.md</code>, and <code>@docs/jira_figma_artifacts/figma-stay4-design.png</code>. Do not paste the procedure again.</li>
+<li><strong>Gaps.</strong> Where does <code>/rooms</code> send analytics? What does <code>isFeatureEnabled</code> do when the key is missing from <code>FLAGS</code>? Which tests are marked as gaps?</li>
+</ol>
+<div class="box pb"><b>Hints for your skill</b><ul>
+<li>YAML <code>description</code> that names StayView, the room listing, Atlassian MCP, Figma MCP, and <code>workshop-config.json</code></li>
+<li>Read <code>jiraIssueKey</code>, <code>figmaDesignUrl</code>, and <code>figmaFrameName</code> from that config. Do not hardcode an issue key. In this workshop the config value is <code>STAY-4</code></li>
+<li>Atlassian MCP for acceptance criteria. Figma MCP for the room-card layout. Compare that summary with <code>components/RoomCard.tsx</code></li>
+<li>Output, in the parent chat: acceptance-criteria list, file-impact map, design deltas</li>
+<li><strong>Never:</strong> create a subagent; treat other local markdown as the story; create Jira or Figma assets; implement application code. The no-MCP path reads only <code>docs/jira_figma_artifacts/</code></li>
+</ul></div>
+<div class="box sk"><b>Not a subagent</b>If Agent offers to put intake in <code>.cursor/agents/</code>, refuse that file. The description of any later subagent must say it is not for story intake.</div>
+<div class="box gr"><b>Guardrail</b>Type the skill yourself. If Agent created <code>SKILL.md</code>, delete it and write it from the hints before you run it.</div>
+<div class="box cp"><b>Checkpoint</b>The skill file exists under that exact folder name. There is no intake subagent. You can explain structure, story, design deltas, the flag function, and the test gaps from this chat.</div>
+</section>
+
+<section id="s3">
+<h2><span class="num">3</span><span class="ttl">Rules versus skills versus subagents</span><span class="tm">15 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>Two new rule files sit next to the instructor rules, with valid frontmatter.</div>
+<div><b>How it works</b>Open <code>.cursor/rules/react-conventions.mdc</code> and copy the shape: <code>description</code>, <code>globs</code>, <code>alwaysApply</code>. Keep each new rule short. Rules apply to the parent and to subagents that edit matching files.</div>
+<div><b>Why it matters</b>A multi-step procedure does not belong in a rule. Intake and planning belong in skills. Multi-file execution and independent proof belong in subagents.</div>
+</div>
+<ol class="steps">
+<li>Read <code>react-conventions.mdc</code> frontmatter. Note <code>alwaysApply: false</code> and the globs.</li>
+<li>Add <code>.cursor/rules/analytics-standards.mdc</code> for <code>app/**/*.tsx</code> and <code>components/**/*.tsx</code>. Require <code>trackPageView</code> on mount for pages that already track views, event names in the form <code>{page}_{element}_{action}</code>, and analytics only from client components.</li>
+<li>Add <code>.cursor/rules/testing-standards.mdc</code>. Co-located Vitest and Testing Library, queries that reflect user-visible behaviour, and cases for flag on and flag off when a component branches on <code>isFeatureEnabled</code>.</li>
+</ol>
+<div class="box cp"><b>Checkpoint</b>Both rule files exist, with frontmatter, and each is short enough to read in a minute. You have not created <code>.cursor/agents/</code> yet.</div>
+</section>
+
+<section id="s4">
+<h2><span class="num">4</span><span class="ttl">The plan is a skill</span><span class="tm">20 min</span></h2>
+<div class="tri">
+<div><b>What happens</b><code>docs/PLAN-STAY-4.md</code> exists. Application source files are unchanged. No subagent has been launched.</div>
+<div><b>How it works</b>The planner skill either calls MCP or requires a completed story-intake. The plan names the flag, the files to touch, analytics, tests, and Core Web Vitals. It also names which later subagent owns which of those steps.</div>
+<div><b>Why it matters</b>The implementer is allowed to follow this document and nothing else. If the plan is produced inside a subagent, you approve a file you did not watch being reasoned about. That is the wrong gate for this lab.</div>
+</div>
+<ol class="steps">
+<li><strong>Write the skill yourself.</strong> In the editor, create <code>.cursor/skills/stayview-impl-planner/SKILL.md</code> from the hints below. Do not ask Agent to draft it. Do not write the plan in this step. Do not create an agent file.</li>
+<li><strong>Run the skill</strong> in a separate turn. Attach <code>@docs/workshop-config.json</code> and name the skill. Do not paste the plan outline into the prompt.</li>
+<li>Read <code>docs/PLAN-STAY-4.md</code>. If the flag, analytics, tests, Core Web Vitals, or the three subagent owners are missing, fix the skill and run it again.</li>
+</ol>
+<div class="box pb"><b>Hints for your skill</b><ul>
+<li><strong>Plan only.</strong> Do not implement application code. Do not launch a subagent</li>
+<li>Fetch the story and frame via MCP first, or require a completed <code>stayview-story-intake</code>. On the no-MCP path, require the three files in <code>docs/jira_figma_artifacts/</code></li>
+<li>Context: workshop config, rooms page, <code>RoomCard</code>, <code>FilterBar</code>, feature flags, analytics, <code>docs/cwv-baseline.json</code></li>
+<li>Flag: register <code>featureFlagKey</code> from the config, default off, enabled only through <code>isFeatureEnabled()</code> and the matching <code>NEXT_PUBLIC_FF_</code> env var. Do not hardcode the key. In this workshop the config value is <code>room-listing-v2</code>. V1 stays when the flag is off</li>
+<li>Output filename is <code>docs/PLAN-&lt;jiraIssueKey&gt;.md</code>, using the key from the config. With this workshop config that file is <code>docs/PLAN-STAY-4.md</code></li>
+<li>The plan assigns owners: <code>stayview-implementer</code> builds, <code>stayview-tester</code> tests, <code>stayview-validator</code> writes the report. It names analytics, unit tests, <code>e2e/rooms-v2.spec.ts</code> when the story needs it, and a Lighthouse check against the baseline thresholds</li>
+</ul></div>
+<div class="box gr"><b>Guardrail</b>Type the planner skill yourself. The plan it later writes must name the three subagent owners.</div>
+<div class="box sk"><b>Not a subagent</b>Planning stays in <code>.cursor/skills/stayview-impl-planner/SKILL.md</code>. A file at <code>.cursor/agents/stayview-impl-planner.md</code> is out of scope for this lab.</div>
+<div class="box gr"><b>Guardrail</b>Allowed writes in this section: the skill file and <code>docs/PLAN-STAY-4.md</code>. No application source.</div>
+<div class="box cp"><b>Checkpoint</b>Plan saved, including the three subagent owners. Implementation has not started.</div>
+</section>
+
+<section id="s5">
+<h2><span class="num">5</span><span class="ttl">Approve the plan</span><span class="tm">5 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>A person reads the plan and says the implementer may run.</div>
+<div><b>How it works</b>Check scope, reuse of <code>RoomCard</code> and <code>FilterBar</code>, the flag defaulting off, analytics, tests, risks, and that test and validation are assigned to two different subagents.</div>
+<div><b>Why it matters</b>Launching <code>/stayview-implementer</code> during the read is already past the gate.</div>
+</div>
+<div class="box gr"><b>Guardrail</b>Do not create or launch the implementer until approval is explicit. The tester and the validator are authored later, after their inputs exist, and they are still not launched in this section.</div>
+<div class="box cp"><b>Checkpoint</b>Plan reviewed and approved. Section 6 may start.</div>
+<p class="quote">“The plan is the contract. A subagent implements that contract, and a person has to accept the contract first.”</p>
+</section>
+
+<section id="s6">
+<h2><span class="num">6</span><span class="ttl">Implementer subagent</span><span class="tm">35 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>With the flag off, <code>/rooms</code> still shows V1. With the flag on, V2 matches the approved plan and the Jira story.</div>
+<div><b>How it works</b>You type <code>.cursor/agents/stayview-implementer.md</code> in the editor. Do not ask Agent to create that file. In a later turn you invoke it with <code>/stayview-implementer</code>. You review the diff when it returns. You do not ask it to write tests.</div>
+<div><b>Why it matters</b>Implementation is the noisy multi-file step. Isolating it keeps the parent chat as the place where the plan and the approval live. One launch is one pass. A second launch is a named follow-up.</div>
+</div>
+<ol class="steps">
+<li><strong>Write the agent file yourself.</strong> In the editor, create <code>.cursor/agents/stayview-implementer.md</code> from the hints below. Do not ask Agent to draft it. Do not implement the page in this step.</li>
+<li><strong>Launch it</strong> in a separate Agent turn: <code>/stayview-implementer</code> with <code>@docs/PLAN-STAY-4.md</code> attached. Say the plan is approved. Do not list files or implementation steps. Those are in the plan and in the agent file.</li>
+<li>Review the diff the subagent returns. Confirm <code>"use client"</code> only where the file needs state, effects, or events. Confirm imports use <code>@/</code>. Confirm the branch is <code>isFeatureEnabled("room-listing-v2")</code>.</li>
+<li>Confirm <code>lib/feature-flags.ts</code> contains <code>room-listing-v2</code> with <code>enabled: false</code>. The env var overrides that default. <code>isFeatureEnabled</code> already understands the env var before the map entry exists, which is why a missing registration can hide behind a working local flag.</li>
+<li>Stop the dev server. Start it with the flag. PowerShell: <code>$env:NEXT_PUBLIC_FF_ROOM_LISTING_V2="true"; npm run dev</code>. Reload <code>/rooms</code>. Stop the server, unset the variable, start <code>npm run dev</code>, and confirm V1 is back.</li>
+<li>If the pass left a hole that is still inside the plan, launch <code>/stayview-implementer</code> once more and call that launch a follow-up. Do not switch to the tester to “finish the UI”.</li>
+</ol>
+<div class="box pb"><b>Hints for your agent file</b><ul>
+<li>YAML <code>name</code>: <code>stayview-implementer</code>. <code>description</code> says it runs only after <code>docs/PLAN-&lt;jiraIssueKey&gt;.md</code> is approved. The key comes from <code>workshop-config.json</code>. It is not for intake, planning, tests, or the report</li>
+<li><code>model: inherit</code> and <code>is_background: false</code>. Leave <code>readonly</code> false, because this agent edits files</li>
+<li>Body, in your own words: implement only the approved plan, follow <code>.cursor/rules/</code>, and do not edit <code>docs/workshop-config.json</code></li>
+<li>Hint the flag default off. The flag key is <code>featureFlagKey</code> from the config, not a hardcoded string. Add the V2 component the plan names, and branch the page with <code>isFeatureEnabled</code> of that key. V1 stays when the flag is off</li>
+<li>If scope must change, the agent stops and names what, why, and which files</li>
+<li><strong>Never:</strong> tests, the full test matrix, or <code>docs/REPORT-&lt;jiraIssueKey&gt;.md</code></li>
+</ul></div>
+<div class="box inf"><b>Why the launch prompt stays short</b>A numbered build list in the parent prompt replaces both the plan and the agent file. The parent message is the delegation. The markdown file is the procedure.</div>
+<div class="box bp"><b>Industry practice</b>Treat the subagent diff as a pull request from a teammate who did not sit in your planning meeting. The plan file is the brief they were given. Green on your machine is not a review.</div>
+<div class="box cp"><b>Checkpoint</b>The agent file exists. One implementer launch (plus a named follow-up only if needed) produced the flag and V2. Flag off shows V1. Flag on shows V2. Tests are still the next subagent’s job.</div>
+</section>
+
+<section id="s7">
+<h2><span class="num">7</span><span class="ttl">Tester subagent</span><span class="tm">25 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>A different subagent adds tests and runs the gates. It returns command evidence to the parent. It does not write the completion report.</div>
+<div><b>How it works</b>You type <code>.cursor/agents/stayview-tester.md</code> in the editor. Do not ask Agent to create that file. Then launch <code>/stayview-tester</code> after the implementer has returned. You do not launch the validator in the same message.</div>
+<div><b>Why it matters</b>Test output is noisy. Keeping it in the tester’s context leaves the parent with a summary and the snippets you will hand to the validator. The same agent must not grade the story as done.</div>
+</div>
+<ol class="steps">
+<li><strong>Write the agent file yourself.</strong> In the editor, create <code>.cursor/agents/stayview-tester.md</code> from the hints below. Do not ask Agent to draft it.</li>
+<li><strong>Launch it</strong> in a separate turn: <code>/stayview-tester</code> with <code>@docs/PLAN-STAY-4.md</code> attached. Tell it the implementer has finished and the dev server must be stopped before Playwright. Do not restate every test case in the prompt. Do not mention <code>/stayview-validator</code> in this turn.</li>
+<li>When it returns, keep the evidence: unit, lint, <code>tsc --noEmit</code>, build, E2E with the flag unset, E2E with the flag set. If a command did not run, the status for that row is BLOCKED, not PASS.</li>
+<li>In the parent chat, compare analytics events in the new UI with the acceptance criteria from <code>STAY-4</code>. The tester may list the events. You mark each one PASS, FAIL, or BLOCKED from the code and the story, and you will pass that list to the validator.</li>
+</ol>
+<div class="box pb"><b>Hints for your agent file</b><ul>
+<li>YAML <code>name</code>: <code>stayview-tester</code>. <code>description</code> says it runs after the implementer, and that it is not for intake, planning, UI implementation, or the report</li>
+<li><code>model: inherit</code> and <code>is_background: false</code></li>
+<li>Hint Vitest and Testing Library, the V2 component, flag on and off. The flag key and its env var come from <code>featureFlagKey</code> in the config. Amenity filters only if the plan added them</li>
+<li>Hint <code>e2e/rooms-v2.spec.ts</code> when the plan needs it, and that <code>e2e/rooms.spec.ts</code> V1 cases stay</li>
+<li>Hint stopping port 3000, then unit, lint, typecheck, build, V1 end-to-end, and flagged V2 end-to-end. Derive the env var from <code>featureFlagKey</code>. Each result comes back as a snippet and PASS, FAIL, or BLOCKED</li>
+<li><strong>Never:</strong> weaken assertions, or write <code>docs/REPORT-&lt;jiraIssueKey&gt;.md</code></li>
+</ul></div>
+<div class="box gr"><b>Separate from validation</b>One markdown file that both runs tests and writes the report is a failed lab, even if the commands are green. The tester returns evidence. Section 9’s subagent decides the report.</div>
+<div class="box cp"><b>Checkpoint</b><code>stayview-tester.md</code> exists and was launched on its own. You have command snippets or an explicit BLOCKED for each gate. The report file does not exist yet, or if something created it early, you will let the validator rewrite it from evidence.</div>
+</section>
+
+<section id="s8">
+<h2><span class="num">8</span><span class="ttl">Record the tester’s gates</span><span class="tm">10 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>You, in the parent chat, copy the tester’s results into a table you can hand to the validator.</div>
+<div><b>How it works</b>Ten minutes is transcription and a re-run only when the snippet is missing or Playwright reused the old server. You do not launch a fourth subagent for this table.</div>
+<div><b>Why it matters</b>The validator starts blank. If you do not put the evidence in its launch prompt, it cannot see the tester’s context, and it must mark those rows BLOCKED.</div>
+</div>
+<table>
+<tr><th>Gate</th><th>Record</th></tr>
+<tr><td>ESLint</td><td>PASS / FAIL / BLOCKED and a snippet</td></tr>
+<tr><td>TypeScript <code>tsc --noEmit</code></td><td>PASS / FAIL / BLOCKED and a snippet</td></tr>
+<tr><td>Unit tests</td><td>PASS / FAIL / BLOCKED and a snippet</td></tr>
+<tr><td>Production build</td><td>PASS / FAIL / BLOCKED and a snippet</td></tr>
+<tr><td>E2E V1 (flag off, server not reused)</td><td>PASS / FAIL / BLOCKED and a snippet</td></tr>
+<tr><td>E2E V2 (flag on, server started by that command)</td><td>PASS / FAIL / BLOCKED and a snippet</td></tr>
+</table>
+<div class="box gr"><b>Guardrail</b>No PASS without execution evidence. “The tester said it should pass” is not a status. If the flagged end-to-end reused port 3000, mark that row FAIL or re-run after stopping the server, then record the new snippet.</div>
+<div class="box cp"><b>Checkpoint</b>Six rows filled in your notes. Anything not run is BLOCKED, with the command still required.</div>
+</section>
+
+<section id="s9">
+<h2><span class="num">9</span><span class="ttl">Validator subagent</span><span class="tm">25 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>A third subagent, in a new context, checks the work and writes <code>docs/REPORT-STAY-4.md</code>.</div>
+<div><b>How it works</b>You type <code>.cursor/agents/stayview-validator.md</code> in the editor. Do not ask Agent to create that file. You capture the screenshot yourself, then launch <code>/stayview-validator</code> with the plan, the gate table, and the screenshot path. It does not resume the tester.</div>
+<div><b>Why it matters</b>Independent verification is the reason this is a subagent and not another skill inside the same conversation that just wrote the tests. Cursor’s own split is the same idea: a checker confirms that “done” is actually done.</div>
+</div>
+<ol class="steps">
+<li><strong>Screenshot, by you.</strong> With the flag on, save <code>docs/screenshot-rooms-v2.png</code> of <code>/rooms</code>. Look at it against the Figma frame. On the no-MCP path, compare it to <code>docs/jira_figma_artifacts/figma-stay4-design.png</code> and <code>docs/jira_figma_artifacts/figma-stay4-spec.md</code>. Write the differences down so you can paste them into the launch prompt. The validator does not get credit for a visual PASS it did not receive evidence for.</li>
+<li><strong>Core Web Vitals, by the validator.</strong> It runs Lighthouse on flagged <code>/rooms</code>, Navigation, Mobile, with <code>npx --yes lighthouse</code> so a missing install can download. LCP and CLS come from that run. Thresholds in <code>docs/cwv-baseline.json</code>: LCP under 2.5s, CLS under 0.1, INP under 200ms. A navigation run does not click, so INP is often missing. The validator then opens <code>/rooms</code> with Playwright, watches event timing, clicks one visible button or link, and records the longest duration that has an <code>interactionId</code>. That duration is INP. It records Total Blocking Time beside it when Lighthouse reported TBT. INP is BLOCKED only when the click produces no duration. If Lighthouse cannot run, LCP and CLS are BLOCKED and the click is still attempted. Do not type the baseline numbers as measurements.</li>
+<li><strong>Write the agent file yourself.</strong> In the editor, create <code>.cursor/agents/stayview-validator.md</code> from the hints below. Do not ask Agent to draft it.</li>
+<li><strong>Launch it</strong> in a separate turn, after section 8: <code>/stayview-validator</code>. Attach <code>@docs/PLAN-STAY-4.md</code>, <code>@docs/workshop-config.json</code>, and <code>@docs/screenshot-rooms-v2.png</code>. Paste the six gate rows and the Lighthouse numbers, or say they were not run. Do not ask it to implement features or to edit tests until they pass.</li>
+<li>Read <code>docs/REPORT-STAY-4.md</code>. Every PASS needs a command snippet, the screenshot you inspected, or your Lighthouse numbers. Anything else is FAIL or BLOCKED with the next action.</li>
+</ol>
+<div class="box pb"><b>Hints for your agent file</b><ul>
+<li>YAML <code>name</code>: <code>stayview-validator</code>. <code>description</code> says it runs after the tester has returned evidence, and that it is not for intake, planning, implementation, or writing tests</li>
+<li><code>model: inherit</code> and <code>is_background: false</code></li>
+<li>Hint that a claim without a snippet is BLOCKED, and that the diff must match the plan: the <code>featureFlagKey</code> from the config defaults off, V1 when off, V2 only when that flag is on</li>
+<li>Hint the output file <code>docs/REPORT-&lt;jiraIssueKey&gt;.md</code>. The issue key, Figma URL, and flag key are read from <code>workshop-config.json</code>. Each validation has Command, Expected, Observed, Evidence, and Status for the six gates, the visual check, LCP, CLS, and INP</li>
+<li>Hint naming the MCP tools and config keys, or the three files in <code>docs/jira_figma_artifacts/</code> on the no-MCP path</li>
+<li>PASS only with command output, a screenshot the validator captured, a Lighthouse number, or an INP duration from a click in this run</li>
+<li><strong>Never:</strong> copy <code>docs/cwv-baseline.json</code> into Observed, weaken tests, implement missing UI, or resume the tester</li>
+</ul></div>
+<div class="box inf"><b>Why this is not the tester resumed</b>Resume keeps the previous context. This lab wants a blank context plus the evidence you choose to pass in. Two files, two launches, in order.</div>
+<div class="box cp"><b>Checkpoint</b><code>stayview-validator.md</code> was launched on its own after the tester. The report cites <code>STAY-4</code>. No baseline number is presented as a measurement. Test and validation are two subagents.</div>
+</section>
+
+<section id="s10">
+<h2><span class="num">10</span><span class="ttl">Show your work</span><span class="tm">10 min</span></h2>
+<div class="tri">
+<div><b>What happens</b>You walk a facilitator through artifacts, including the three agent files and the order you launched them.</div>
+<div><b>How it works</b>Open the two skills, the three subagent files, the plan, the flag toggle, the tester’s terminal evidence, the screenshot, and the report.</div>
+<div><b>Why it matters</b>The readout fails if test and validation were the same launch, or if intake was a subagent.</div>
+</div>
+<ul>
+<li><strong>Skills</strong> — <code>stayview-story-intake</code> and <code>stayview-impl-planner</code> only. No agent file for either.</li>
+<li><strong>Subagents</strong> — the three <code>.cursor/agents/*.md</code> files, their descriptions, and the three separate <code>/name</code> launches</li>
+<li><strong>Discovery</strong> — <code>STAY-4</code> acceptance criteria and the Figma deltas from the intake skill, still visible from section 2</li>
+<li><strong>Plan and approval</strong> — <code>docs/PLAN-STAY-4.md</code>, who approved it, and the owner line for each subagent</li>
+<li><strong>Implementation</strong> — the implementer diff: flag entry, V1 versus V2</li>
+<li><strong>Tester</strong> — command evidence, including how port 3000 was cleared before flagged Playwright</li>
+<li><strong>Validator</strong> — screenshot, Lighthouse or BLOCKED, <code>docs/REPORT-STAY-4.md</code></li>
+</ul>
+</section>
+
+<section id="done">
+<h2><span class="num">✓</span><span class="ttl">Definition of done</span></h2>
+<table>
+<tr><th style="width:22%">Check</th><th>Done when</th></tr>
+<tr><td>Access</td><td>Atlassian and Figma MCP returned <code>STAY-4</code> and the V2 frame, or the three LMS files in <code>docs/jira_figma_artifacts/</code> were used and named</td></tr>
+<tr><td>Skills</td><td>Intake and the plan are skills. There is no <code>.cursor/agents/</code> file whose job is intake or planning</td></tr>
+<tr><td>Rules</td><td><code>analytics-standards.mdc</code> and <code>testing-standards.mdc</code> have frontmatter</td></tr>
+<tr><td>Plan gate</td><td><code>docs/PLAN-STAY-4.md</code> existed and was approved before the implementer edited application files</td></tr>
+<tr><td>Three subagents</td><td><code>stayview-implementer.md</code>, <code>stayview-tester.md</code>, and <code>stayview-validator.md</code> exist, with descriptions that refuse each other’s jobs</td></tr>
+<tr><td>Separate proof</td><td>The tester and the validator were two launches. The validator was not a resume of the tester. They were not started in parallel</td></tr>
+<tr><td>Flag</td><td><code>room-listing-v2</code> is in <code>FLAGS</code> with <code>enabled: false</code>. The env var shows V2. Unset shows V1</td></tr>
+<tr><td>Gates</td><td>Lint, <code>tsc --noEmit</code>, unit, build, E2E V1, and E2E V2 each have a status and evidence or BLOCKED</td></tr>
+<tr><td>Report</td><td><code>docs/REPORT-STAY-4.md</code> was written by the validator, cites <code>STAY-4</code>, and does not present baseline numbers as measurements</td></tr>
+</table>
+<p>Definition of done: those rows are true, only the files the plan named were changed, and skills and subagents have not been pushed upstream unless the instructor asked.</p>
+</section>
+
+<section id="trouble">
+<h2><span class="num">?</span><span class="ttl">Troubleshooting</span></h2>
+<table>
+<tr><th style="width:34%">Symptom</th><th>Likely cause and fix</th></tr>
+<tr><td>MCP connect fails</td><td>Clear All MCP Tokens, retry OAuth, use Jira Cloud. Confirm the workspace is the repo root.</td></tr>
+<tr><td>Jira or Figma “not found”</td><td>Account cannot see <code>STAY-4</code> or the file. Ask the instructor. Do not edit <code>workshop-config.json</code>. If you are not using MCP, download the three LMS files into <code>docs/jira_figma_artifacts/</code> and follow section 1b.</td></tr>
+<tr><td><code>/stayview-tester</code> does nothing</td><td>The file must be <code>.cursor/agents/stayview-tester.md</code> with a <code>name</code> that matches. Reload the window. Invoke it from Agent, not from a mode that cannot delegate. A <code>tools:</code> key in the frontmatter is not Cursor syntax; remove it.</td></tr>
+<tr><td>Parent runs intake inside a subagent</td><td>You described the job too broadly, or a subagent description says “use proactively” for Jira. Narrow the description so only the implementer, tester, or validator matches, and run the skill by name.</td></tr>
+<tr><td>Tester also wrote the report</td><td>The tester file’s “never” list was missing. Delete the premature report, tighten <code>stayview-tester.md</code>, and launch the validator for the report.</td></tr>
+<tr><td>Validator resumed the tester</td><td>The launch said “resume”. Start a new <code>/stayview-validator</code> turn and paste the gate table. Do not pass the tester’s agent id.</td></tr>
+<tr><td>Both proof subagents ran at once</td><td>They share the checkout and port 3000. Stop them. Run the tester to completion, record gates, then launch the validator.</td></tr>
+<tr><td>Subagent says it cannot see the plan</td><td>Subagents do not inherit the parent transcript. Attach <code>@docs/PLAN-STAY-4.md</code> in the launch message.</td></tr>
+<tr><td>E2E “passes” but did not exercise V2</td><td>Playwright reused the server on port 3000. The tester must Ctrl+C that server, then run the flagged command. PowerShell: <code>$env:NEXT_PUBLIC_FF_ROOM_LISTING_V2="true"; npm run test:e2e</code>.</td></tr>
+<tr><td><code>NEXT_PUBLIC_FF_…=true npm</code> errors in PowerShell</td><td>That syntax is bash. Use <code>$env:NEXT_PUBLIC_FF_ROOM_LISTING_V2="true"; npm run …</code>.</td></tr>
+<tr><td>Flag looks on but the page is still V1</td><td>The dev server started before the variable was set. Stop it and start it again in the same shell.</td></tr>
+<tr><td>Report says PASS on LCP 1.8s</td><td>Those figures are the baseline file. The validator must replace them with your Lighthouse run or mark BLOCKED.</td></tr>
+<tr><td>Agent changed files outside the plan</td><td>Reject the diff. Re-launch the implementer with the approved plan attached and the instruction to stop on extra scope.</td></tr>
+</table>
+</section>
+
+<section id="close">
+<h2><span class="num">C</span><span class="ttl">Closing explanation</span></h2>
+<p>The room listing already works. The story is in Jira, the frame is in Figma, and a flag keeps V1 shipping. The parent chat holds the source of truth and the plan, because those are skills and a person has to approve them. A subagent then implements that plan. A second subagent tests it and returns evidence. A third subagent, which never saw the tester’s scratchpad, writes the report.</p>
+<p class="quote">Success is not “a subagent wrote RoomCardV2.” It is that intake and the plan were skills, test and validation were two different agent files launched separately, V1 still ships when the flag is off, and every PASS in <code>docs/REPORT-STAY-4.md</code> traces to a command, a screenshot, or a Lighthouse run.</p>
+</section>
+
+<section id="pr">
+<h2><span class="num">+</span><span class="ttl">Optional · open a pull request</span></h2>
+<div class="box inf"><b>After the closing</b>This is not part of the lab time and it is not required for the definition of done. Open a pull request only when the instructor asks you to publish the work.</div>
+<p>The closing is the end of the lab. A pull request is how the same change would be reviewed on a team: the plan, the flagged code, the tests, and <code>docs/REPORT-STAY-4.md</code>, read by someone who was not in the chat. Use the repository the instructor gave you. You need <code>git</code> and the GitHub CLI (<code>gh</code>), signed in, before these commands.</p>
+<ol class="steps">
+<li><strong>Review the diff.</strong> <code>git status</code> and <code>git diff</code> should match <code>docs/PLAN-STAY-4.md</code>. <code>room-listing-v2</code> stays <code>enabled: false</code> in <code>FLAGS</code>. Leave out <code>node_modules</code>, <code>.next</code>, and any <code>.env</code> file. Do not commit <code>docs/workshop-config.json</code> if you did not mean to change it.</li>
+<li><strong>Branch and commit</strong>, from the repo root in PowerShell:</li>
+</ol>
+<pre><code>git checkout -b stay/STAY-4-room-listing-v2
+git add -A
+git status
+git commit -m "Ship room listing V2 behind a default-off flag."
+git push -u origin HEAD</code></pre>
+<p>Push and the pull request both use <code>origin</code>, your fork. The pull request is on your copy only. Do not open it against the instructor repository.</p>
+<ol class="steps" start="3">
+<li><strong>Open the pull request.</strong> Keep FAIL and BLOCKED rows honest. A green description does not replace the report.</li>
+</ol>
+<pre><code>gh pr create --title "STAY-4: Room listing V2 behind a flag" --body @"
+## Summary
+- Room listing V2 is behind room-listing-v2. The FLAGS default stays false.
+- Evidence is in docs/REPORT-STAY-4.md.
+
+## Test plan
+- [ ] Read the six gates, the visual check, and LCP, CLS, and INP in docs/REPORT-STAY-4.md
+- [ ] Confirm V1 still renders when NEXT_PUBLIC_FF_ROOM_LISTING_V2 is unset
+"@</code></pre>
+<p>If <code>git status</code> shows files you do not want, unstage them before the commit. Do not merge the pull request, and do not move <code>STAY-4</code> to Done, unless the instructor says so.</p>
+</section>
+
+<section id="sdk">
+<h2><span class="num">S</span><span class="ttl">Appendix · Cursor SDK</span><span class="tm ext">Reference only</span></h2>
+<div class="box inf"><b>Not part of the lab time</b>The chat launches still finish the lab. This appendix is how the same order runs from a script on the participant's clone.</div>
+<p>The skill files and the three agent files stay. The script does not replace them. It starts Cursor agents against the cloned folder with the local runtime. A cloud agent would clone a remote repository and could open a pull request from Cursor's VM. This lab stays on the participant's fork, so the script passes a local <code>cwd</code> and does not use a cloud pull request.</p>
+
+<h3>1. Leave the skills and agents as files</h3>
+<p><strong>What happens.</strong> <code>scripts/stayview-run.ts</code> names the two skills and <code>.cursor/agents/stayview-implementer.md</code>, <code>stayview-tester.md</code>, and <code>stayview-validator.md</code>.</p>
+<p><strong>How it works.</strong> Each prompt names the file path. The agent reads that file and follows it. The script does not paste the procedure into the prompt.</p>
+<p><strong>Why it matters.</strong> The lab's control plane is those files. A script that inlines a different procedure is a different lab.</p>
+
+<h3>2. Install the SDK and set a key</h3>
+<p><strong>What happens.</strong> From the clone, install <code>@cursor/sdk</code> and <code>tsx</code>. Create a user API key at Cursor Dashboard → Integrations. In PowerShell, set <code>CURSOR_API_KEY</code> for the session. Do not commit the key.</p>
+<p><strong>How it works.</strong> Local runs require a model. The script uses <code>composer-2.5</code>. <code>local.settingSources</code> is <code>["all"]</code> so the run can see this project's skills, rules, and agents. The SDK default is an empty list, which leaves those files unloaded. Pass <code>local.cwd</code> as the clone so the runtime is explicit.</p>
+<p><strong>Why it matters.</strong> An empty setting-source list makes "use the stayview-story-intake skill" a prompt with no skill behind it. A cloud runtime would not be this checkout.</p>
+<pre><code>npm install @cursor/sdk
+npm install -D tsx
+$env:CURSOR_API_KEY="cursor_..."</code></pre>
+
+<h3>3. One parent agent for intake and the plan</h3>
+<p><strong>What happens.</strong> <code>Agent.create</code> starts one local agent. The first send runs <code>stayview-story-intake</code>. The second send runs <code>stayview-impl-planner</code> in that same conversation.</p>
+<p><strong>How it works.</strong> <code>await run.wait()</code> on each send before the next one. The plan path is <code>docs/PLAN-</code> plus <code>jiraIssueKey</code> from <code>docs/workshop-config.json</code>.</p>
+<p><strong>Why it matters.</strong> Intake and planning stay in one conversation. Two one-shots would drop the intake before the planner runs.</p>
+
+<h3>4. Stop until a person approves the plan</h3>
+<p><strong>What happens.</strong> The script waits. It continues only when the answer is <code>yes</code>.</p>
+<p><strong>How it works.</strong> Read the plan file. If it is wrong, answer anything other than yes. The script exits and does not start the implementer.</p>
+<p><strong>Why it matters.</strong> Approval is still a person. The script must not treat a written plan as an accepted plan.</p>
+
+<h3>5. Implementer is a new one-shot</h3>
+<p><strong>What happens.</strong> <code>Agent.prompt</code> starts a fresh agent whose only instruction is to follow <code>stayview-implementer.md</code> and the approved plan.</p>
+<p><strong>How it works.</strong> <code>Agent.prompt</code> disposes that agent when the run finishes. <code>finished</code> is success. <code>error</code> means the run started and failed. A thrown <code>CursorAgentError</code> means it never started.</p>
+<p><strong>Why it matters.</strong> A fresh agent is the SDK form of a new <code>/stayview-implementer</code> launch. It does not carry the planning chat.</p>
+
+<h3>6. Tester is another one-shot</h3>
+<p><strong>What happens.</strong> A second <code>Agent.prompt</code> follows <code>stayview-tester.md</code>. The returned text is written to <code>docs/gates.txt</code>.</p>
+<p><strong>How it works.</strong> The prompt tells it to stop any server on port 3000 before Playwright and to return the six gate rows with command output.</p>
+<p><strong>Why it matters.</strong> The validator cannot see this agent's transcript. The gate file is the only evidence that moves forward.</p>
+
+<h3>7. Validator is a third one-shot</h3>
+<p><strong>What happens.</strong> A third <code>Agent.prompt</code> follows <code>stayview-validator.md</code>. The prompt includes the plan, the config, and the text of <code>docs/gates.txt</code>.</p>
+<p><strong>How it works.</strong> Call <code>Agent.prompt</code> again. Do not call <code>Agent.resume</code> with the tester's agent id. Do not pass that id in the prompt.</p>
+<p><strong>Why it matters.</strong> <code>Agent.resume</code> would hand the validator the tester's context. That is the failed lab, even if the report looks complete.</p>
+
+<h3>8. The pull request stays on the fork</h3>
+<p><strong>What happens.</strong> After the report exists, the optional git and gh commands push <code>origin</code> and open the pull request on the participant's fork.</p>
+<p><strong>How it works.</strong> The script does not set a cloud repository and does not turn on automatic pull request creation.</p>
+<p><strong>Why it matters.</strong> A cloud pull request is opened by Cursor's VM, not by the fork the participant cloned.</p>
+
+<h3>Solution file · scripts/stayview-run.ts</h3>
+<p>Run it from the clone with <code>npx tsx scripts/stayview-run.ts</code>. Sign in to Atlassian and Figma in Cursor first. A local SDK agent can reuse that saved login. It cannot open a browser to sign you in. If Jira or Figma tools are missing, pass those MCP servers on <code>Agent.create</code>. Inline servers are not kept across resume, which is another reason the validator is a new <code>Agent.prompt</code>.</p>
+<pre><code>import { readFileSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
+import { Agent, CursorAgentError } from "@cursor/sdk";
+
+const apiKey = process.env.CURSOR_API_KEY;
+if (!apiKey) throw new Error("Set CURSOR_API_KEY");
+
+const model = { id: "composer-2.5" };
+const local = { cwd: process.cwd(), settingSources: ["all"] };
+
+function planPath() {
+  const config = JSON.parse(readFileSync("docs/workshop-config.json", "utf8"));
+  return "docs/PLAN-" + config.jiraIssueKey + ".md";
+}
+
+async function once(prompt) {
+  try {
+    const result = await Agent.prompt(prompt, { apiKey, model, local });
+    if (result.status === "error") throw new Error("run failed: " + result.id);
+    return result.result ?? "";
+  } catch (err) {
+    if (err instanceof CursorAgentError) throw new Error("startup failed: " + err.message);
+    throw err;
+  }
+}
+
+async function main() {
+  const plan = planPath();
+  await using parent = await Agent.create({ apiKey, model, local });
+  await (await parent.send("Use the stayview-story-intake skill. Read docs/workshop-config.json. Do not edit it.")).wait();
+  await (await parent.send("Use the stayview-impl-planner skill. Read docs/workshop-config.json. A completed stayview-story-intake is in this conversation.")).wait();
+  const rl = createInterface({ input, output });
+  const answer = await rl.question("Type yes to approve " + plan + ": ");
+  rl.close();
+  if (answer.trim().toLowerCase() !== "yes") return;
+  await once("Follow .cursor/agents/stayview-implementer.md. " + plan + " is approved. Implement only that plan.");
+  const gates = await once("Follow .cursor/agents/stayview-tester.md. Read " + plan + ". The implementer has finished. Stop any dev server on port 3000 before Playwright. Return the six gate rows with command output.");
+  writeFileSync("docs/gates.txt", gates, "utf8");
+  await once("Follow .cursor/agents/stayview-validator.md. Read " + plan + " and docs/workshop-config.json. Tester gates follow. Capture /rooms and the Figma frame yourself. Do not resume the tester.\n" + gates);
+}
+
+main();</code></pre>
+</section>
+
+<footer>StayView is a synthetic training environment · AI-Driven Frontend Development · Frontend developer role-based lab · 3 hours 15 minutes (195). Jira issue STAY-4.</footer>
+</main>
+</div>
+</body>
+</html>
